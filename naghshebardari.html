@@ -1,0 +1,275 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دنیای سه‌بعدی نقشه‌برداری</title>
+<meta name="claude:search" content="وب‌سایت فارسی معرفی مهندسی نقشه‌برداری (ژئوماتیک) برای استادان و دانشجویان. مدل‌های سه‌بعدی چرخان تجهیزات، پروژه‌های عمرانی و انواع نقشه، همراه با ماشین‌حساب‌های نقشه‌برداری.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+/* چیدمان: سربرگ با صحنه سه‌بعدی، سپس بخش‌های پشت‌سرهم؛ هر نمایشگر مثل پنجره نرم‌افزار نقشه‌کشی */
+:root{--bg:#eef2ee;--card:#fbfcfa;--fg:#14262b;--muted:#4f676b;--line:#c5d3cd;--accent:#b84a00;--on:#fff;
+ --view:#0d2229;--vtext:#e4f2ee;--vline:#2c4a53;
+ --head:'Lalezar','Vazirmatn',Tahoma,sans-serif;--body:'Vazirmatn',Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a171c;--card:#11242b;--fg:#e4efec;--muted:#98b2b3;--line:#27434b;--accent:#ff9442;--on:#14262b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a171c;--card:#11242b;--fg:#e4efec;--muted:#98b2b3;--line:#27434b;--accent:#ff9442;--on:#14262b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.9;direction:rtl}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:9}
+nav .wrap{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-block:10px}
+nav a{color:var(--fg);text-decoration:none;font-weight:500}
+nav a:hover{color:var(--accent)}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.4;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,7vw,3.8rem)}
+h2{font-size:clamp(1.7rem,5vw,2.3rem)}
+h3{font-size:1.4rem;color:var(--accent)}
+section{padding-block:36px 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.view{position:relative;background:var(--view);color:var(--vtext);border-radius:10px;overflow:hidden;height:clamp(300px,55vh,460px)}
+.view canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.view .hint{position:absolute;bottom:8px;right:10px;font-size:12px;opacity:.75;pointer-events:none}
+.view .zoom{position:absolute;top:8px;left:8px;display:flex;gap:6px}
+.view .zoom button{background:var(--view);color:var(--vtext);border-color:var(--vline);min-width:40px}
+.tag{position:absolute;transform:translate(-50%,-50%);background:#0d2229dd;border:1px solid #ff9442;color:#e4f2ee;font-size:12px;padding:0 7px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;cursor:pointer;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 14px}
+button[aria-pressed="true"],button.go{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+ul{margin:8px 0;padding-right:20px}
+.spec{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;color:var(--muted)}
+input,select,textarea{font:inherit;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;direction:ltr;text-align:left}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+output{display:block;margin-top:10px;padding:8px 10px;border-radius:6px;border:1px dashed var(--accent);white-space:pre-line;font-variant-numeric:tabular-nums}
+canvas.flat{width:100%;height:auto;background:var(--view);border-radius:6px;margin-top:8px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-block:18px;color:var(--muted);font-size:13px}
+</style>
+
+<nav aria-label="بخش‌ها"><div class="wrap">
+<a href="#intro">معرفی رشته</a><a href="#gear">تجهیزات</a><a href="#projects">پروژه‌ها</a><a href="#maps">نقشه‌ها</a><a href="#tools">ابزار محاسبه</a>
+</div></nav>
+
+<main class="wrap">
+<section style="padding-top:24px">
+<h1>دنیای سه‌بعدی نقشه‌برداری</h1>
+<p class="lead">پیش از آنکه اولین بتن ریخته شود، یک نقشه‌بردار زمین را اندازه گرفته است. اینجا رشته، دستگاه‌ها، پروژه‌ها و نقشه‌ها را از هر زاویه‌ای که بخواهید ببینید.</p>
+<div class="view" id="v-hero"></div>
+</section>
+
+<section id="intro">
+<h2>مهندسی نقشه‌برداری چیست؟</h2>
+<p class="lead">نقشه‌برداری یا ژئوماتیک، علم اندازه‌گیری موقعیت، شکل و تغییرات عوارض زمین و نمایش آن‌ها به صورت نقشه و مدل است. دانشجو ریاضیات، نجوم و ژئودزی، کار با دستگاه و برنامه‌نویسی مکانی می‌آموزد.</p>
+<div class="grid" id="branches"></div>
+<div class="card" style="margin-top:14px"><h3>بازار کار</h3><p>شرکت‌های مهندسان مشاور و پیمانکاری، پروژه‌های راه، تونل، سد و ساختمان، سازمان نقشه‌برداری کشور، سازمان ثبت اسناد (کاداستر)، شهرداری‌ها، صنایع نفت و معدن و شرکت‌های GIS و فتوگرامتری.</p></div>
+</section>
+
+<section id="gear">
+<h2>تجهیزات نقشه‌برداری</h2>
+<p class="lead">دستگاه را انتخاب کنید، مدل را با انگشت یا ماوس بچرخانید و نام اجزا را روی آن ببینید.</p>
+<div class="tabs" id="gear-tabs"></div>
+<div class="split"><div class="view" id="v-gear"></div><div class="card" id="gear-info" aria-live="polite"></div></div>
+</section>
+
+<section id="projects">
+<h2>پروژه‌های عمرانی بزرگ</h2>
+<p class="lead">مدل‌ها ساده‌شده و نمادین هستند. در هر پروژه ببینید نقشه‌بردار دقیقاً چه کاری می‌کند.</p>
+<div class="tabs" id="proj-tabs"></div>
+<div class="split"><div class="view" id="v-proj"></div><div class="card" id="proj-info" aria-live="polite"></div></div>
+</section>
+
+<section id="maps">
+<h2>نقشه‌ها و مدل‌های سه‌بعدی</h2>
+<p class="lead">یک زمین فرضی با ابعاد ۱۰۰۰ در ۱۰۰۰ متر، به شکل‌های گوناگون. دکمه‌ها را امتحان کنید.</p>
+<div class="tabs" id="map-tabs"></div>
+<div class="split"><div class="view" id="v-map"></div><div class="card" id="map-info" aria-live="polite"></div></div>
+<h3 style="margin-top:22px">انواع دیگر نقشه</h3>
+<div class="grid" id="map-types"></div>
+</section>
+
+<section id="tools">
+<h2>ابزارهای محاسباتی</h2>
+<p class="lead">اعداد نمونه را پاک کنید و داده‌های خودتان را بنویسید؛ ارقام فارسی هم پذیرفته می‌شود. طول‌ها به متر هستند.</p>
+<div class="grid" id="calc"></div>
+</section>
+<footer>وب‌سایت آموزشی مهندسی نقشه‌برداری. مدل‌ها و مقادیر دقت برای آشنایی کلی‌اند؛ برای کار اجرایی به مشخصات دستگاه و دستورالعمل‌های رسمی مراجعه کنید.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ===== محتوای متنی سایت: برای ویرایش، همین متن‌ها را تغییر دهید ===== */
+const BRANCHES=[
+["ژئودزی","تعیین شکل و اندازه زمین، شبکه‌های مختصات دقیق و پایش جابه‌جایی پوسته."],
+["فتوگرامتری","ساخت نقشه و مدل سه‌بعدی از عکس‌های هوایی و پهپادی."],
+["سنجش از دور","استخراج اطلاعات زمین از تصاویر ماهواره‌ای: کشاورزی، آب و محیط زیست."],
+["سیستم اطلاعات مکانی (GIS)","ذخیره و تحلیل داده مکانی برای مدیریت شهر و تصمیم‌گیری."],
+["هیدروگرافی","نقشه‌برداری از بستر دریا، دریاچه و رودخانه."],
+["کاداستر","تعیین حدود و مساحت املاک و ثبت رسمی آن‌ها."]];
+const GEAR=[
+{id:"total",name:"توتال استیشن",desc:"ترکیب زاویه‌یاب الکترونیکی و طول‌یاب لیزری؛ مختصات سه‌بعدی نقطه را مستقیم می‌دهد.",uses:["برداشت توپوگرافی","پیاده‌سازی ستون و محور سازه","پیمایش و کنترل جابه‌جایی"],spec:"دقت معمول: زاویه ۱ تا ۵ ثانیه، طول حدود ۲ میلی‌متر + ۲ ppm"},
+{id:"level",name:"ترازیاب (نیوو)",desc:"خط دید کاملاً افقی ایجاد می‌کند و با خواندن شاخص (میر)، اختلاف ارتفاع به دست می‌آید.",uses:["انتقال ارتفاع از بنچ‌مارک","تنظیم تراز کف و فونداسیون","پروفیل طولی و عرضی"],spec:"دقت معمول: حدود ۰٫۳ تا ۲٫۵ میلی‌متر در هر کیلومتر رفت و برگشت"},
+{id:"gnss",name:"گیرنده GNSS",desc:"با سیگنال ماهواره‌های GPS، گلوناس، گالیله و بیدو موقعیت را تعیین می‌کند. در روش RTK تصحیحات لحظه‌ای می‌گیرد.",uses:["ایجاد نقاط کنترل","برداشت سریع در فضای باز","هدایت ماشین‌آلات"],spec:"دقت معمول RTK: چند سانتی‌متر (مسطحاتی ۱ تا ۲ سانتی‌متر)"},
+{id:"theo",name:"تئودولیت",desc:"دستگاه کلاسیک اندازه‌گیری زاویه افقی و قائم؛ پایه آموزش نقشه‌برداری.",uses:["اندازه‌گیری زاویه","امتداددهی","کنترل شاقولی بودن سازه"],spec:"دقت معمول: ۲ تا ۲۰ ثانیه"},
+{id:"drone",name:"پهپاد نقشه‌برداری",desc:"با عکس‌های هم‌پوشان، ارتوفتو، ابر نقاط و مدل ارتفاعی می‌سازد.",uses:["نقشه پهنه‌های بزرگ","محاسبه حجم دپوی معدن","پایش پیشرفت کارگاه"],spec:"دقت معمول با نقاط کنترل: حدود ۲ تا ۵ سانتی‌متر"},
+{id:"scan",name:"اسکنر لیزری سه‌بعدی",desc:"در هر ثانیه صدها هزار نقطه یا بیشتر برداشت می‌کند و نسخه دیجیتال دقیق محیط را می‌سازد.",uses:["ثبت آثار تاریخی","مدل BIM وضع موجود","کنترل تغییرشکل تونل"],spec:"دقت معمول: چند میلی‌متر"},
+{id:"prism",name:"ژالون و منشور",desc:"منشور پرتو لیزر توتال استیشن را بازمی‌تاباند؛ ژالون ارتفاع مشخصی به آن می‌دهد.",uses:["هدف اندازه‌گیری طول","برداشت نقاط","پیاده‌سازی"],spec:"ارتفاع ژالون قابل تنظیم است و باید در دستگاه درست وارد شود"},
+{id:"echo",name:"اکوساندر (عمق‌یاب)",desc:"روی شناور نصب می‌شود و با زمان رفت و برگشت صوت، عمق آب را می‌سنجد.",uses:["هیدروگرافی بندر","حجم رسوب مخزن سد","مسیر کابل و لوله دریایی"],spec:"عمق = سرعت صوت در آب × زمان رفت و برگشت ÷ ۲"}];
+const PROJECTS=[
+{id:"tower",name:"برج میلاد",fact:"تهران، ارتفاع ۴۳۵ متر",items:["کنترل شاقولی بودن شفت بتنی در هر مرحله","انتقال ارتفاع و محورها به طبقات بالا","پایش نشست فونداسیون"]},
+{id:"bridge",name:"پل طبیعت",fact:"تهران، حدود ۲۷۰ متر، پل پیاده",items:["پیاده‌سازی دقیق محل پایه‌ها","کنترل مختصات قطعات فلزی هنگام نصب","اندازه‌گیری خیز عرشه زیر بار"]},
+{id:"dam",name:"سد کارون ۳",fact:"خوزستان، سد بتنی قوسی، ارتفاع ۲۰۵ متر",items:["شبکه میکروژئودزی برای پایش جابه‌جایی","پیاده‌سازی قوس دوگانه بدنه","محاسبه حجم مخزن از مدل زمین"]},
+{id:"tunnel",name:"تونل البرز",fact:"آزادراه تهران–شمال، حدود ۶٫۴ کیلومتر",items:["هدایت حفاری تا دو جبهه کار به هم برسند","برداشت مقطع و کنترل اضافه‌حفاری","پایش همگرایی دیواره‌ها"]}];
+const MAPS=[
+["topo","توپوگرافی","منحنی‌های میزان نقاط هم‌ارتفاع را به هم وصل می‌کنند (اینجا هر ۱۰ متر). هرچه خطوط فشرده‌تر، شیب تندتر."],
+["dem","مدل ارتفاعی (DEM)","زمین به صورت شبکه منظم ارتفاعی؛ رنگ از سبز (پست) تا سفید (بلند) تغییر می‌کند."],
+["tin","شبکه مثلثی (TIN)","نقاط برداشت‌شده با مثلث‌ها به هم وصل می‌شوند. پایه محاسبه حجم خاک‌برداری است."],
+["cloud","ابر نقاط","خروجی خام اسکنر لیزری و پهپاد: هزاران نقطه، هر کدام با مختصات X و Y و Z."],
+["slope","نقشه شیب","سبز ملایم، زرد متوسط و قرمز تند است. برای انتخاب مسیر و محل ساخت کاربرد دارد."],
+["cad","کاداستر","مرز قطعات ملکی روی زمین؛ برای سند و جلوگیری از اختلاف حدود."],
+["road","مسیر راه","محور پیشنهادی راه روی زمین، که از آن پروفیل طولی و حجم عملیات خاکی به دست می‌آید."]];
+const TYPES=[["نقشه مسطحاتی","فقط موقعیت افقی عوارض را نشان می‌دهد."],["نقشه چون‌ساخت (As-built)","وضعیت واقعی سازه پس از اجرا."],["نقشه موضوعی","نمایش یک موضوع، مانند جمعیت یا کاربری اراضی."],["ارتوفتو","عکس هوایی تصحیح‌شده که مقیاس یکنواخت دارد."],["چارت دریایی","عمق‌ها و خطرات ناوبری."],["پروفیل طولی و عرضی","برش زمین در امتداد مسیر و عمود بر آن."]];
+
+/* ===== متن صفحه ===== */
+const $=s=>document.querySelector(s);
+const el=(tag,html,parent,cls)=>{const e=document.createElement(tag);e.innerHTML=html||"";if(cls)e.className=cls;parent&&parent.appendChild(e);return e};
+const card=(t,d,p)=>el("div",`<h3>${t}</h3><p>${d}</p>`,$(p),"card");
+BRANCHES.forEach(b=>card(b[0],b[1],"#branches"));
+TYPES.forEach(b=>card(b[0],b[1],"#map-types"));
+function tabs(box,list,pick){const bs=list.map((it,i)=>{const b=el("button",it.name,$(box));b.type="button";b.onclick=()=>{bs.forEach(x=>x.setAttribute("aria-pressed",x===b));pick(i)};return b});bs[0].click()}
+
+/* ===== موتور سه‌بعدی ===== */
+const T=window.THREE;
+function stage(sel,dist,tilt,target){
+ const box=$(sel);
+ const fail=()=>{el("p","نمایش سه‌بعدی در این مرورگر بارگذاری نشد. اینترنت را بررسی کنید یا با مرورگر دیگری باز کنید.",box).style.padding="20px";return null};
+ if(!T)return fail();
+ let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return fail()}
+ r.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(r.domElement);
+ r.domElement.setAttribute("aria-label","نمای سه‌بعدی چرخان");
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,200),root=new T.Group();scene.add(root);
+ scene.add(new T.HemisphereLight(0xffffff,0x334455,.85));const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(5,8,4);scene.add(sun);
+ const s={box,root,yaw:.7,pitch:tilt,dist,labels:[],visible:true,tick:null};
+ let drag=null,idle=0;const c=r.domElement;
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!drag)return;s.yaw+=(e.clientX-drag[0])*.01;s.pitch=Math.max(.05,Math.min(1.45,s.pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];idle=performance.now()};
+ c.onpointerup=c.onpointercancel=()=>drag=null;
+ const z=el("div","",box,"zoom");[["+",.85],["−",1.18]].forEach(([t,k])=>{const b=el("button",t,z);b.type="button";b.setAttribute("aria-label",k<1?"بزرگ‌نمایی":"کوچک‌نمایی");b.onclick=()=>s.dist=Math.max(dist*.4,Math.min(dist*2,s.dist*k))});
+ el("div","برای چرخاندن بکشید",box,"hint");
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ new ResizeObserver(size).observe(box);size();
+ new IntersectionObserver(a=>s.visible=a[0].isIntersecting).observe(box);
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches,v=new T.Vector3();
+ (function loop(t){requestAnimationFrame(loop);if(!s.visible)return;
+  if(!drag&&!still&&t-idle>3000)s.yaw+=.003;
+  const d=s.dist*Math.max(1,1.15/cam.aspect);
+  cam.position.set(d*Math.cos(s.pitch)*Math.sin(s.yaw),d*Math.sin(s.pitch)+target,d*Math.cos(s.pitch)*Math.cos(s.yaw));cam.lookAt(0,target,0);
+  s.tick&&s.tick(t||0);r.render(scene,cam);
+  s.labels.forEach(l=>{v.copy(l.p).project(cam);l.e.style.left=(v.x+1)/2*box.clientWidth+"px";l.e.style.top=(1-v.y)/2*box.clientHeight+"px"});
+ })(0);
+ s.label=(text,x,y,z)=>s.labels.push({p:new T.Vector3(x,y,z),e:el("span",text,box,"tag")});
+ s.clear=()=>{root.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});root.clear();s.labels.forEach(l=>l.e.remove());s.labels=[];s.tick=null};
+ return s;
+}
+/* سازنده‌های شکل */
+const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.15});
+function mesh(g,geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);g.add(m);return m}
+const box=(g,w,h,d,c,x,y,z)=>mesh(g,new T.BoxGeometry(w,h,d),c,x,y,z);
+const cyl=(g,a,b,h,c,x,y,z,n=24)=>mesh(g,new T.CylinderGeometry(a,b,h,n),c,x,y,z);
+const ball=(g,r,c,x,y,z)=>mesh(g,new T.SphereGeometry(r,24,16),c,x,y,z);
+function rod(g,a,b,r,c){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A);const m=cyl(g,r,r,d.length(),c,0,0,0,10);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m}
+function line(g,pts,c){const l=new T.Line(new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))),new T.LineBasicMaterial({color:c}));g.add(l);return l}
+function tripod(g,top){[0,2.09,4.19].forEach(a=>rod(g,[Math.sin(a)*.22,top,Math.cos(a)*.22],[Math.sin(a)*1.1,0,Math.cos(a)*1.1],.055,0xd9a441));cyl(g,.36,.36,.1,0x555f66,0,top+.05,0)}
+const Y=0xf2b521,DK=0x26343b,GR=0x9aa7ad,OR=0xff7a1a,WH=0xeef2f3,GL=0x49b6e8;
+
+/* ===== تجهیزات ===== */
+const MODELS={
+ total(g,l){tripod(g,1.5);cyl(g,.34,.34,.18,DK,0,1.69,0);box(g,.85,.18,.45,Y,0,1.87,0);[-.33,.33].forEach(x=>box(g,.18,.75,.4,Y,x,2.3,0));cyl(g,.19,.19,.7,DK,0,2.4,0).rotation.x=Math.PI/2;cyl(g,.14,.14,.05,GL,0,2.4,.37).rotation.x=Math.PI/2;box(g,.42,.2,.04,GL,0,1.9,.25);box(g,.7,.08,.1,DK,0,2.75,0);l("دوربین و طول‌یاب",0,2.4,.55);l("صفحه‌نمایش",.0,1.9,.55);l("ترابراک",-.5,1.65,0);l("سه‌پایه",.8,.6,.3)},
+ level(g,l){tripod(g,1.5);cyl(g,.3,.3,.14,DK,0,1.67,0);box(g,.42,.34,.62,OR,0,1.91,0);cyl(g,.16,.16,1.05,OR,0,1.98,.05).rotation.x=Math.PI/2;cyl(g,.18,.18,.12,DK,0,1.98,.6).rotation.x=Math.PI/2;cyl(g,.09,.09,.2,DK,0,1.98,-.55).rotation.x=Math.PI/2;ball(g,.08,GL,.26,1.82,0);box(g,.16,2.9,.06,WH,0,1.45,2.2);for(let i=0;i<14;i++)box(g,.1,.09,.07,i%2?DK:0xd63b2f,0,.2+i*.19,2.2);line(g,[[0,1.98,.65],[0,1.98,2.2]],0xff4444);l("دوربین تراز",0,2.3,0);l("تراز کروی",.55,1.82,0);l("شاخص (میر)",0,3.05,2.2)},
+ gnss(g,l){tripod(g,1.3);cyl(g,.04,.04,.9,GR,0,1.8,0);cyl(g,.52,.45,.2,WH,0,2.35,0);mesh(g,new T.SphereGeometry(.5,32,12,0,Math.PI*2,0,Math.PI/2),WH,0,2.45,0).scale.y=.45;cyl(g,.53,.53,.06,OR,0,2.46,0);const sats=[];for(let i=0;i<3;i++){const s=new T.Group();box(s,.16,.16,.16,GR,0,0,0);[-.3,.3].forEach(x=>box(s,.38,.02,.16,0x2e6fd0,x,0,0));s.position.set([-1.7,.3,1.8][i],[3.4,4,3.1][i],[0,-1,.4][i]);g.add(s);sats.push(line(g,[[0,2.65,0],s.position.toArray()],0x67d6a0))}l("آنتن گیرنده",.75,2.4,0);l("ماهواره",.3,4.35,-1);return t=>sats.forEach((s,i)=>s.visible=Math.floor(t/400+i)%3>0)},
+ theo(g,l){tripod(g,1.5);cyl(g,.38,.38,.12,DK,0,1.66,0);cyl(g,.3,.3,.2,0x3f8f6b,0,1.82,0);[-.3,.3].forEach(x=>box(g,.14,.8,.3,0x3f8f6b,x,2.3,0));cyl(g,.1,.1,.95,DK,0,2.45,0).rotation.x=Math.PI/2;const d=cyl(g,.27,.27,.08,GR,-.41,2.45,0);d.rotation.z=Math.PI/2;l("تلسکوپ",0,2.45,.65);l("لمب قائم",-.75,2.55,0);l("لمب افقی",.55,1.8,0)},
+ drone(g,l){const d=new T.Group();g.add(d);box(d,.8,.24,.55,DK,0,0,0);const rot=[];[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z])=>{rod(d,[0,0,0],[x,.05,z],.06,GR);cyl(d,.1,.1,.2,DK,x,.12,z);rot.push(box(d,1.05,.02,.09,OR,x,.25,z))});ball(d,.17,WH,0,-.28,.12);cyl(d,.08,.08,.1,GL,0,-.3,.28).rotation.x=Math.PI/2;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,z],i,a)=>{line(d,[[0,-.3,.12],[x,-2,z]],GL);const n=a[(i+1)%4];line(d,[[x,-2,z],[n[0],-2,n[1]]],GL)});for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)box(g,.55,.05,.55,(i+j)%2?0x3d7a52:0x8a7a52,i*.6,0,j*.6);l("موتور و ملخ",1,2.75,1);l("دوربین",0,1.9,.4);l("پوشش عکس",1,.5,1);return t=>{d.position.y=2.3+Math.sin(t/600)*.1;rot.forEach(r=>r.rotation.y=t/30)}},
+ scan(g,l){tripod(g,1.4);cyl(g,.3,.3,.2,DK,0,1.6,0);const h=new T.Group();g.add(h);[-.25,.25].forEach(x=>box(h,.16,.75,.4,DK,x,2.05,0));box(h,.66,.16,.4,DK,0,2.46,0);const m=cyl(h,.18,.18,.3,GL,0,2.15,0);m.rotation.z=Math.PI/2;const beam=line(h,[[0,2.15,0],[0,2.15,2.4]],0xff4444);const p=[];for(let i=0;i<2500;i++){const u=Math.random()*6-3,v=Math.random()*3.2,w=i%3;p.push(w?(w==1?u:-3):u,w?v:0,w==1?-3:w==2?u:Math.random()*6-3)}const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(p,3));g.add(new T.Points(geo,new T.PointsMaterial({color:0x67d6a0,size:.04})));l("آینه چرخان",0,2.15,.4);l("پرتو لیزر",0,2.3,1.8);l("ابر نقاط",-3,3,0);return t=>{h.rotation.y=t/900;beam.rotation.x=0}},
+ prism(g,l){for(let i=0;i<10;i++)cyl(g,.05,.05,.25,i%2?WH:0xd63b2f,0,.125+i*.25,0);box(g,.6,.6,.18,Y,0,2.8,0);const p=cyl(g,.2,.2,.16,GL,0,2.8,.12,6);p.rotation.x=Math.PI/2;box(g,.16,.16,.16,0x67d6a0,.14,1.5,0);[-1,1].forEach(x=>rod(g,[0,1.3,0],[x*.8,0,-.6],.03,GR));l("منشور",0,2.8,.5);l("تراز کروی",.55,1.5,0);l("ژالون",0,.6,.2)},
+ echo(g,l){const b=new T.Group();g.add(b);box(b,1,.4,2,OR,0,0,0);const n=cyl(b,0,.5,.9,OR,0,0,1.45,4);n.rotation.set(Math.PI/2,Math.PI/4,0);n.scale.z=.57;box(b,.6,.45,.7,WH,0,.4,-.4);cyl(b,.03,.03,.8,GR,0,.95,-.4);cyl(b,.18,.18,.08,WH,0,1.35,-.4);cyl(b,.13,.09,.2,DK,0,-.32,.3);const rings=[0,1,2,3].map(()=>{const r=mesh(b,new T.TorusGeometry(1,.02,8,48),GL,0,0,.3);r.rotation.x=Math.PI/2;return r});b.position.y=2.6;const bed=new T.PlaneGeometry(6,6,24,24);bed.rotateX(-Math.PI/2);const a=bed.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,Math.sin(a.getX(i)*1.4)*.25+Math.cos(a.getZ(i)*1.1)*.25);bed.computeVertexNormals();mesh(g,bed,0x8a7a52);const w=mesh(g,new T.PlaneGeometry(6,6),GL,0,2.5,0);w.rotation.x=-Math.PI/2;w.material.transparent=true;w.material.opacity=.22;w.material.side=T.DoubleSide;l("گیرنده GNSS",0,4.15,-.4);l("سنسور صوتی",0,2.25,.3);l("بستر",2,.3,2);return t=>rings.forEach((r,i)=>{const k=(t/1600+i/4)%1;r.position.y=-.4-k*2;r.scale.setScalar(.1+k*.9)})}
+};
+const gearStage=stage("#v-gear",7,.3,1.7);
+tabs("#gear-tabs",GEAR,i=>{const e=GEAR[i];$("#gear-info").innerHTML=`<h3>${e.name}</h3><p>${e.desc}</p><strong>کاربردها</strong><ul>${e.uses.map(u=>`<li>${u}</li>`).join("")}</ul><div class="spec">${e.spec}</div>`;
+ if(!gearStage)return;gearStage.clear();gearStage.tick=MODELS[e.id](gearStage.root,gearStage.label)||null;});
+
+/* ===== پروژه‌ها ===== */
+function ground(g,c=0x2f5a45){box(g,10,.2,10,c,0,-.1,0)}
+const SCENES={
+ tower(g,l){ground(g);cyl(g,1.1,1.4,.5,GR,0,.25,0,8);cyl(g,.28,.55,4.6,0xc9c3b5,0,2.8,0,8);cyl(g,.95,.5,.5,WH,0,5.3,0);cyl(g,.95,.95,.45,GL,0,5.75,0);cyl(g,.45,.95,.35,WH,0,6.15,0);cyl(g,.08,.14,1.4,GR,0,7,0);cyl(g,.03,.05,.8,0xd63b2f,0,8.1,0);for(let i=0;i<14;i++){const a=i*2.4,r=2.4+(i%5)*.5;box(g,.5,.4+(i%4)*.35,.5,0x7f97a0,Math.cos(a)*r,.3+(i%4)*.17,Math.sin(a)*r)}station(g,3.6,3.6,[0,5.75,0]);l("سازه رأس",1,5.8,0);l("ایستگاه پایش",3.6,1.2,3.6)},
+ bridge(g,l){ground(g);box(g,3,.06,10,0x2b6f95,0,.04,0);const y=x=>1.9+.25*Math.sin((x+5)/10*Math.PI);for(let i=0;i<40;i++){const x=-5+i*.25+.125,z=Math.sin(x*.5)*.6;box(g,.27,.14,1.1,0xb9895a,x,y(x),z);box(g,.27,.06,.9,GR,x,y(x)-.75,z);const k=i%4<2?i%2:1-i%2;rod(g,[x-.12,k?y(x):y(x)-.75,z+.45],[x+.12,k?y(x)-.75:y(x),z+.45],.035,WH);rod(g,[x-.12,k?y(x)-.75:y(x),z-.45],[x+.12,k?y(x):y(x)-.75,z-.45],.035,WH)}[-2.6,0,2.6].forEach(x=>{const z=Math.sin(x*.5)*.6;cyl(g,.12,.2,.5,GR,x,.25,z);[-.5,0,.5].forEach(d=>rod(g,[x,.4,z],[x+d,y(x)-.75,z+d*.6],.07,WH))});for(let i=0;i<24;i++){const x=(i%2?1:-1)*(2+(i%5)*.6),z=((i*37)%90)/10-4.5;cyl(g,0,.3,.8,0x4a8a5a,x,.4,z,8)}station(g,-3,3,[0,1.2,0]);l("عرشه دو طبقه",-1.5,2.7,0);l("پایه درختی",2.6,.8,.8)},
+ dam(g,l){ground(g,0x5a5040);for(let i=0;i<=24;i++){const a=-1+i/12,x=Math.sin(a)*3.4,z=2.6-Math.cos(a)*3.4;const s=box(g,.34,3.4,.5,0xcfc9bc,x,1.7,z);s.rotation.y=-a;const c=box(g,.34,.1,.7,GR,x,3.45,z);c.rotation.y=-a}[-1,1].forEach(s=>{for(let i=0;i<5;i++)box(g,2.2-i*.3,.8,8-i*.5,i%2?0x7a6a4c:0x6b5c42,s*(3.7+i*.18),.4+i*.75,-.3)});box(g,5.6,2.8,3.4,0x2b7fb0,0,1.4,-3).material.opacity=1;box(g,2,.12,4,0x2b7fb0,0,.06,2.6);station(g,2,3.5,[0,3.4,-.8]);[-.6,0,.6].forEach(a=>ball(g,.12,OR,Math.sin(a)*3.4,3.6,2.6-Math.cos(a)*3.4));l("دریاچه مخزن",0,3,-3.8);l("نقاط کنترل تاج",2,4,-.2);l("بدنه قوسی",0,1.8,-.4)},
+ tunnel(g,l){ground(g);[-1.3,1.3].forEach(x=>{for(let i=0;i<9;i++){const a=mesh(g,new T.TorusGeometry(1,.14,8,24,Math.PI),i?0x9a9a92:WH,x,0,3-i*.75)}box(g,1.6,.04,8,DK,x,.02,0);line(g,[[x,.5,5],[x,.5,-4]],0xff4444)});const m=mesh(g,new T.ConeGeometry(4.6,4,7,1,true),0x6b7a5a,0,2,-4.4);m.material.side=T.DoubleSide;box(g,.5,.5,.8,Y,1.3,.35,-2.6);cyl(g,.4,.4,.3,GR,1.3,.45,-3.1).rotation.x=Math.PI/2;station(g,-1.3,4.2,[-1.3,.6,-3]);l("امتداد لیزری",1.3,.6,2);l("پوشش تونل",-1.3,1.25,3);l("کوه البرز",0,4.2,-4.4)}
+};
+function station(g,x,z,aim){const s=new T.Group();tripod(s,.6);box(s,.3,.34,.24,Y,0,.87,0);s.scale.setScalar(.9);s.position.set(x,0,z);g.add(s);line(g,[[x,.8,z],aim],0xff4444)}
+const projStage=stage("#v-proj",15,.42,2);
+tabs("#proj-tabs",PROJECTS,i=>{const p=PROJECTS[i];$("#proj-info").innerHTML=`<h3>${p.name}</h3><p>${p.fact}</p><strong>نقش نقشه‌بردار</strong><ul>${p.items.map(u=>`<li>${u}</li>`).join("")}</ul><div class="spec">خط قرمز، دید دستگاه یا لیزر را نشان می‌دهد.</div>`;
+ if(!projStage)return;projStage.clear();SCENES[p.id](projStage.root,projStage.label)});
+
+/* ===== نقشه‌ها ===== */
+/* ارتفاع زمین فرضی بر حسب متر؛ x و z در بازه ۵- تا ۵ */
+const H=(x,z)=>100+55*Math.exp(-((x-1.5)**2+(z+1)**2)/6)+32*Math.exp(-((x+2.5)**2+(z-2)**2)/4)+6*Math.sin(x*.9)*Math.cos(z*.8);
+const Z=m=>(m-100)*.04;
+function terrain(n,colorFn){let g=new T.PlaneGeometry(10,10,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Z(H(p.getX(i),p.getZ(i))));g=g.toNonIndexed();g.computeVertexNormals();const q=g.attributes.position,cols=[];for(let i=0;i<q.count;i++){const c=colorFn(q.getX(i),q.getZ(i));cols.push(c.r,c.g,c.b)}g.setAttribute("color",new T.Float32BufferAttribute(cols,3));return g}
+const ramp=(h,stops)=>{const k=Math.max(0,Math.min(.999,h))*(stops.length-1),i=Math.floor(k);return new T.Color(stops[i]).lerp(new T.Color(stops[i+1]),k-i)};
+const elevColor=(x,z)=>ramp((H(x,z)-95)/65,[0x2e6b4a,0x8fae5a,0xc9a35a,0x8d6247,0xf2f2ee]);
+const slopeDeg=(x,z)=>{const e=.05,dx=(H(x+e,z)-H(x-e,z))/(2*e),dz=(H(x,z+e)-H(x,z-e))/(2*e);return Math.atan(Math.hypot(dx,dz)/100)*180/Math.PI};
+const surf=(g,geo,opt)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial(Object.assign({vertexColors:true,side:T.DoubleSide,roughness:.85},opt)));g.add(m);return m};
+function drape(g,pts,c,lift=.06){const out=[];for(let i=0;i<pts.length-1;i++)for(let k=0;k<=20;k++){const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*k/20,z=pts[i][1]+(pts[i+1][1]-pts[i][1])*k/20;out.push([x,Z(H(x,z))+lift,z])}line(g,out,c)}
+function contours(g){const n=100,d=10/n;for(let lv=100;lv<=170;lv+=10){const seg=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-5+i*d,z=-5+j*d,c=[[x,z],[x+d,z],[x+d,z+d],[x,z+d]],hit=[];for(let k=0;k<4;k++){const a=c[k],b=c[(k+1)%4],ha=H(...a)-lv,hb=H(...b)-lv;if(ha*hb<0){const t=ha/(ha-hb);hit.push(new T.Vector3(a[0]+(b[0]-a[0])*t,Z(lv)+.03,a[1]+(b[1]-a[1])*t))}}if(hit.length>1)seg.push(hit[0],hit[1])}g.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(seg),new T.LineBasicMaterial({color:lv%50?0xf0c58a:0xffffff})))}}
+const DRAW={
+ topo(g){surf(g,terrain(80,()=>new T.Color(0x1d4149)));contours(g)},
+ dem(g){surf(g,terrain(60,elevColor),{flatShading:false})},
+ tin(g){const geo=terrain(16,elevColor);surf(g,geo,{flatShading:true,polygonOffset:true,polygonOffsetFactor:1});g.add(new T.LineSegments(new T.WireframeGeometry(geo),new T.LineBasicMaterial({color:0xffffff})))},
+ cloud(g){const p=[],c=[];for(let i=0;i<14000;i++){const x=Math.random()*10-5,z=Math.random()*10-5,col=elevColor(x,z);p.push(x,Z(H(x,z)),z);c.push(col.r,col.g,col.b)}const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(p,3));geo.setAttribute("color",new T.Float32BufferAttribute(c,3));g.add(new T.Points(geo,new T.PointsMaterial({size:.06,vertexColors:true})))},
+ slope(g){surf(g,terrain(60,(x,z)=>ramp(slopeDeg(x,z)/14,[0x2e8b57,0xf2d14a,0xd63b2f])))},
+ cad(g){surf(g,terrain(60,()=>new T.Color(0x35604a)));const X=[-4,-2,0,1.8,4],W=[-3.5,-1.2,1,3.5];X.forEach(x=>drape(g,W.map(z=>[x,z]),0xffd35a));W.forEach(z=>drape(g,X.map(x=>[x,z]),0xffd35a));X.forEach(x=>W.forEach(z=>ball(g,.07,0xff5a3c,x,Z(H(x,z))+.08,z)))},
+ road(g){surf(g,terrain(60,elevColor));const pts=[[-5,-2],[-2.8,-1.2],[-1,.6],[1,2],[3,2.2],[5,3.5]];[-.12,0,.12].forEach(o=>drape(g,pts.map(([x,z])=>[x,z+o]),o?0xffffff:0xff3030,.1));pts.slice(1,-1).forEach(([x,z])=>cyl(g,.04,.04,.6,0xffffff,x,Z(H(x,z))+.35,z))}
+};
+const mapStage=stage("#v-map",15,.65,1);
+tabs("#map-tabs",MAPS.map(m=>({name:m[1]})),i=>{const m=MAPS[i];$("#map-info").innerHTML=`<h3>${m[1]}</h3><p>${m[2]}</p><div class="spec">مقیاس قائم برای دیده‌شدن بهتر، چهار برابر مقیاس افقی است.</div>`;
+ if(!mapStage)return;mapStage.clear();DRAW[m[0]](mapStage.root);mapStage.label("شمال",0,Z(H(0,-5))+.5,-5.3)});
+const hero=stage("#v-hero",15,.45,1);
+if(hero){DRAW.tin(hero.root);station(hero.root,-.5,3,[1.5,Z(H(1.5,-1)),-1]);const s=hero.root.children[hero.root.children.length-2];s.position.y=Z(H(-.5,3));hero.root.children[hero.root.children.length-1].geometry.setFromPoints([new T.Vector3(-.5,Z(H(-.5,3))+.8,3),new T.Vector3(1.5,Z(H(1.5,-1))+.1,-1)]);hero.label("ایستگاه",-.5,Z(H(-.5,3))+1.4,3);hero.label("قله: "+Math.round(H(1.5,-1)).toLocaleString("fa-IR")+" متر",1.5,Z(H(1.5,-1))+.6,-1)}
+
+/* ===== ابزارهای محاسباتی ===== */
+const latin=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫\/]/g,".").replace(/−/g,"-").trim();
+const num=s=>{const t=latin(s);return t===""?NaN:Number(t)};
+const fa=(v,d=3)=>v.toLocaleString("fa-IR",{maximumFractionDigits:d});
+const R=Math.PI/180;
+const dms=deg=>{let t=Math.round(Math.abs(deg)*36000)/10;const d=Math.floor(t/3600);t-=d*3600;const m=Math.floor(t/60);return `\u2066${deg<0?"−":""}${fa(d,0)}° ${fa(m,0)}′ ${fa(t-m*60,1)}″\u2069`};
+const CALC={
+ inverse:(xa,ya,xb,yb)=>{const de=xb-xa,dn=yb-ya;return{d:Math.hypot(de,dn),az:(Math.atan2(de,dn)/R+360)%360}},
+ forward:(x,y,az,d)=>({x:x+d*Math.sin(az*R),y:y+d*Math.cos(az*R)}),
+ area:p=>{let a=0,per=0;p.forEach((q,i)=>{const n=p[(i+1)%p.length];a+=q[0]*n[1]-n[0]*q[1];per+=Math.hypot(n[0]-q[0],n[1]-q[1])});return{a:Math.abs(a)/2,per}},
+ trig:(h,hi,s,z,hr)=>({hd:s*Math.sin(z*R),h:h+hi+s*Math.cos(z*R)-hr})
+};
+function calc(title,note,fields,run,extra){
+ const c=el("form","",$("#calc"),"card");el("h3",title,c);el("p",note,c);const g=el("div","",c,"f");
+ const inputs=fields.map(([label,val,area],i)=>{const w=el("div","",g),id=`c${$("#calc").children.length}-${i}`;el("label",label,w).htmlFor=id;const x=el(area?"textarea":"input","",w);x.id=id;x.value=val;if(area){w.style.gridColumn="1/-1";x.rows=5}else x.inputMode="decimal";return x});
+ const b=el("button","محاسبه",c,"go");const o=el("output","",c);const cv=extra?el("canvas","",c,"flat"):null;
+ const go=()=>{try{const r=run(inputs.map(x=>x.tagName==="TEXTAREA"?x.value:num(x.value)),cv);o.textContent=r}catch(e){o.textContent=e.message;cv&&cv.getContext("2d").clearRect(0,0,cv.width,cv.height)}};
+ c.onsubmit=e=>{e.preventDefault();go()};c.oninput=go;go();
+}
+const need=a=>{if(a.some(v=>!Number.isFinite(v)))throw Error("همه خانه‌ها را با عدد درست پر کنید.")};
+calc("طول و ژیزمان","از مختصات دو نقطه A و B",[["X نقطه A","1000"],["Y نقطه A","2000"],["X نقطه B","1300"],["Y نقطه B","2400"]],v=>{need(v);const r=CALC.inverse(...v);if(!r.d)throw Error("دو نقطه بر هم منطبق‌اند.");return `طول افقی: ${fa(r.d)} متر\nژیزمان AB: ${dms(r.az)}`});
+calc("مختصات نقطه مجهول","از نقطه معلوم، ژیزمان (درجه اعشاری) و طول افقی",[["X معلوم","1000"],["Y معلوم","2000"],["ژیزمان","45"],["طول","100"]],v=>{need(v);const r=CALC.forward(...v);return `X = ${fa(r.x)}\nY = ${fa(r.y)}`});
+calc("ترازیابی","ارتفاع نقطه B از قرائت عقب و جلو",[["ارتفاع A","1200"],["قرائت عقب (A)","1.850"],["قرائت جلو (B)","0.920"],["فاصله A تا B","60"]],v=>{need(v);const[h,bs,fs,d]=v,dh=bs-fs;return `اختلاف ارتفاع: ${fa(dh)} متر\nارتفاع B: ${fa(h+dh)} متر`+(d>0?`\nشیب AB: ${fa(dh/d*100,2)} درصد`:"")});
+calc("ارتفاع‌یابی مثلثاتی","با توتال استیشن؛ زاویه زنیتی به درجه اعشاری. برای فاصله‌های کوتاه (بدون تصحیح انحنا و انکسار).",[["ارتفاع ایستگاه","1200"],["ارتفاع دستگاه","1.55"],["طول مایل","150"],["زاویه زنیتی","86.5"],["ارتفاع منشور","1.70"]],v=>{need(v);const r=CALC.trig(...v);return `طول افقی: ${fa(r.hd)} متر\nارتفاع نقطه: ${fa(r.h)} متر`});
+calc("مساحت زمین","هر خط یک رأس: X و سپس Y. رأس‌ها را به ترتیب دور زمین بنویسید.",[["مختصات رأس‌ها","0 0\n40 0\n50 30\n20 45\n0 30",true]],(v,cv)=>{const p=latin(v[0]).split("\n").filter(s=>s.trim()).map(s=>s.trim().split(/[\s,،]+/).map(num));if(p.length<3||p.some(q=>q.length!==2||!q.every(Number.isFinite)))throw Error("دست‌کم سه خط بنویسید و در هر خط دو عدد با فاصله.");
+ const r=CALC.area(p),W=cv.width=600,Hh=cv.height=360,x=p.map(q=>q[0]),y=p.map(q=>q[1]),mx=Math.min(...x),my=Math.min(...y),k=Math.min((W-80)/(Math.max(...x)-mx||1),(Hh-60)/(Math.max(...y)-my||1)),c=cv.getContext("2d"),P=q=>[40+(q[0]-mx)*k,Hh-30-(q[1]-my)*k];
+ c.beginPath();p.forEach((q,i)=>c[i?"lineTo":"moveTo"](...P(q)));c.closePath();c.fillStyle="#ff944233";c.fill();c.strokeStyle="#ff9442";c.lineWidth=3;c.stroke();c.fillStyle="#fff";c.font="20px sans-serif";p.forEach((q,i)=>c.fillText(i+1,P(q)[0]+5,P(q)[1]-6));
+ return `مساحت: ${fa(r.a,2)} متر مربع\nمحیط: ${fa(r.per,2)} متر`},true);
+calc("حجم عملیات خاکی","روش میانگین مقاطع انتهایی",[["مساحت مقطع اول","12"],["مساحت مقطع دوم","18"],["فاصله دو مقطع","20"]],v=>{need(v);if(v.some(x=>x<0))throw Error("مقادیر منفی قابل قبول نیستند.");return `حجم تقریبی: ${fa((v[0]+v[1])/2*v[2],2)} متر مکعب`});
+calc("مقیاس نقشه","تبدیل طول روی نقشه به طول روی زمین",[["مخرج مقیاس (۱ به …)","500"],["طول روی نقشه (سانتی‌متر)","4.2"]],v=>{need(v);if(v[0]<=0)throw Error("مخرج مقیاس باید بزرگ‌تر از صفر باشد.");return `طول روی زمین: ${fa(v[0]*v[1]/100)} متر`});
+calc("تبدیل زاویه","درجه اعشاری به درجه، دقیقه، ثانیه و گراد",[["زاویه (درجه اعشاری)","37.7625"]],v=>{need(v);return `${dms(v[0])}\nگراد: ${fa(v[0]/.9,4)}\nرادیان: ${fa(v[0]*R,6)}`});
+</script>
